@@ -1,0 +1,38 @@
+{
+  "id": "ftp-sftp",
+  "version": "0.1.0",
+  "kind": "service",
+  "description": "Read-only configured remote CSV snapshots over FTP or pinned-host-key SFTP",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=ftp-sftp",
+    "CONNECTOR_INSTANCE_ID=ftp-sftp-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "ftp-sftp",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "FTP / SFTP CSV",
+      "service_type": 2,
+      "description": "Read-only configured remote CSV snapshots over FTP or pinned-host-key SFTP",
+      "config": {
+        "sub_topic_prefix": "plugin/ftp-sftp/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "display_name": "FTP / SFTP CSV"
+}
