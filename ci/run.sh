@@ -12,7 +12,7 @@ stack="$RUNNER_TEMP/tp-connector-stage-${GITHUB_RUN_ID}"
 sandbox="$RUNNER_TEMP/tp-sftp-gate"
 mkdir -p "$sandbox/fixtures" "$sandbox/archives" evidence
 chmod 700 "$sandbox"
-trap 'rm -f "$repo/ci/third-party-licenses/.tmp" || true' EXIT
+trap 'rc=$?; rm -f "$repo/ci/third-party-licenses/.tmp" || true; if test "$rc" -ne 0 && test -n "${COMPOSE_PROJECT_NAME:-}"; then bash ci/diagnose.sh; fi; exit "$rc"' EXIT
 git clone --filter=blob:none --branch v1.4.10 --depth=1 https://github.com/ThingsPanel/thingspanel-installer.git "$installer"
 test "$(git -C "$installer" rev-parse HEAD)" = a2c8b50b8caea78b704056494ee2a0445151c03b
 go test -count=1 ./...
@@ -40,11 +40,11 @@ PY
 # Standard Github runner is brand new and stack is under RUNNER_TEMP.
 export COMPOSE_PROJECT_NAME="tp-sftp-gate-${GITHUB_RUN_ID}"
 mkdir -p "$stack"
-python3 "$installer/config/native/update.py" --root "$stack" --base-url https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/a2c8b50b8caea78b704056494ee2a0445151c03b --expected-version v1.4.10
+sudo --preserve-env=COMPOSE_PROJECT_NAME,RUNNER_ENVIRONMENT python3 ci/install_diagnostic.py "$installer/config/native/update.py" --root "$stack" --base-url https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/a2c8b50b8caea78b704056494ee2a0445151c03b --expected-version v1.4.10
 test "$(cat "$installer/VERSION")" = v1.4.10
-docker compose --project-directory "$stack" ps > evidence/platform-compose-ps.txt
+sudo --preserve-env=COMPOSE_PROJECT_NAME docker compose --project-directory "$stack" ps > evidence/platform-compose-ps.txt
 # Determine engine storage from the same native activation path in the official updater.
-python3 - "$installer" "$stack" <<'PY' > "$sandbox/storage"
+sudo python3 - "$installer" "$stack" <<'PY' > "$sandbox/storage"
 import json, pathlib, sys
 sys.path.insert(0,sys.argv[1]+"/config/native")
 import update
@@ -55,16 +55,16 @@ print(cat.get('image_store','classic'))
 PY
 store="$(cat "$sandbox/storage")"
 test "$store" = classic || test "$store" = containerd
-python3 ci/prepare_candidate.py "$installer" "$stack" "$sandbox/archives/ftp-sftp-image-linux-amd64.tar" "$sandbox/candidate" "$store" > "$sandbox/candidate.json"
+sudo python3 ci/prepare_candidate.py "$installer" "$stack" "$sandbox/archives/ftp-sftp-image-linux-amd64.tar" "$sandbox/candidate" "$store" > "$sandbox/candidate.json"
 bundle="$(jq -r '.bundle' "$sandbox/candidate.json")"
 local_catalog="$(jq -r '.catalog' "$sandbox/candidate.json")"
 local_root="$(jq -r '.root' "$sandbox/candidate.json")"
 image_id="$(jq -r '.image_id' "$sandbox/candidate.json")"
 docker load -i "$sandbox/archives/ftp-sftp-image-linux-amd64.tar"
 test "$(docker image inspect --format '{{.Id}}' "$image_id")" = "$image_id"
-agent_image="$(docker compose --project-directory "$stack" config --format json | jq -r '.services.backend.image')"
+agent_image="$(sudo --preserve-env=COMPOSE_PROJECT_NAME docker compose --project-directory "$stack" config --format json | jq -r '.services.backend.image')"
 # Restart only the disposable test Agent with local ephemeral trust. Preserve original production pointer.
-python3 "$bundle/tools/agent_host.py" up --stack-dir "$stack" --agent-dir "$stack/.tp-agent" --agent-bin "$bundle/bin/tp-agent" --catalog "$local_catalog" --trust-root "$local_root" --agent-image "$agent_image"
+sudo --preserve-env=COMPOSE_PROJECT_NAME python3 "$bundle/tools/agent_host.py" up --stack-dir "$stack" --agent-dir "$stack/.tp-agent" --agent-bin "$bundle/bin/tp-agent" --catalog "$local_catalog" --trust-root "$local_root" --agent-image "$agent_image"
 # Fixture gets only its own directory, read-only, and its own service network.
 mkdir -p "$sandbox/fixtures"
 printf 'device_id,temperature,state\nsynthetic-meter,22.4,on\n' > "$sandbox/fixtures/meters.csv"
