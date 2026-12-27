@@ -41,7 +41,7 @@ PY
 export COMPOSE_PROJECT_NAME="tp-sftp-gate-${GITHUB_RUN_ID}"
 mkdir -p "$stack"
 python3 "$installer/config/native/update.py" --root "$stack" --base-url https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/a2c8b50b8caea78b704056494ee2a0445151c03b --expected-version v1.4.10
-test "$(cat "$stack/VERSION")" = v1.4.10
+test "$(cat "$installer/VERSION")" = v1.4.10
 docker compose --project-directory "$stack" ps > evidence/platform-compose-ps.txt
 # Determine engine storage from the same native activation path in the official updater.
 python3 - "$installer" "$stack" <<'PY' > "$sandbox/storage"
