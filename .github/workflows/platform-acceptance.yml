@@ -1,0 +1,32 @@
+name: FTP SFTP ThingsPanel v1.4.10 isolated acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/platform-acceptance-v1410]
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.repository == 'ThingsPanel/thingspanel-connector-ftp-sftp' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+      - name: Build actual dual arch artifacts, verify archive shape, install isolated CE and verify synthetic telemetry
+        run: ci/run.sh
+      - name: Verification summary only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-acceptance-summary
+          path: |
+            evidence/*.json
+            evidence/platform-compose-ps.txt
+            platform-smoke-result.json
+          if-no-files-found: ignore
+          retention-days: 7
