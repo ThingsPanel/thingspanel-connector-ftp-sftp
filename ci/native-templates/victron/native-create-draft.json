@@ -1,0 +1,115 @@
+{
+  "model": {
+    "name": "Victron GX 电池与光伏监测",
+    "fields": [
+      {
+        "kind": "TELEMETRY",
+        "identifier": "battery_voltage_v",
+        "nameI18n": {
+          "default": "battery_voltage_v"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "V"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "battery_current_a",
+        "nameI18n": {
+          "default": "battery_current_a"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "A"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "battery_power_w",
+        "nameI18n": {
+          "default": "battery_power_w"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "W"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "battery_soc_pct",
+        "nameI18n": {
+          "default": "battery_soc_pct"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "%"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "pv_dc_power_w",
+        "nameI18n": {
+          "default": "pv_dc_power_w"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "W"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "pv_dc_current_a",
+        "nameI18n": {
+          "default": "pv_dc_current_a"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "A"
+      }
+    ]
+  },
+  "resources": {
+    "profile": {
+      "author": "ThingsPanel",
+      "brand": "Victron Energy",
+      "modelNumber": "GX",
+      "tags": [],
+      "cover": "",
+      "version": "1.0.0"
+    },
+    "webChartConfig": null,
+    "appChartConfig": null
+  }
+}

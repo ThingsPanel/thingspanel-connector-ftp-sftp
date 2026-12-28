@@ -1,0 +1,51 @@
+{
+  "model": {
+    "name": "Enphase IQ Gateway 微逆变器",
+    "fields": [
+      {
+        "kind": "TELEMETRY",
+        "identifier": "last_report_w",
+        "nameI18n": {
+          "default": "last_report_w"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "W"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "max_report_w",
+        "nameI18n": {
+          "default": "max_report_w"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "W"
+      }
+    ]
+  },
+  "resources": {
+    "profile": {
+      "author": "ThingsPanel",
+      "brand": "Enphase",
+      "modelNumber": "IQ Gateway",
+      "tags": [],
+      "cover": "",
+      "version": "1.0.0"
+    },
+    "webChartConfig": null,
+    "appChartConfig": null
+  }
+}

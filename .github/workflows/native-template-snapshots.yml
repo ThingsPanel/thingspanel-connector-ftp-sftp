@@ -1,0 +1,37 @@
+name: Native template snapshot isolated acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/native-template-snapshots-v1410]
+permissions:
+  contents: read
+jobs:
+  native-template-fixture:
+    if: github.repository == 'ThingsPanel/thingspanel-connector-ftp-sftp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned CE in ephemeral runner
+        run: |
+          set -euo pipefail
+          test -z "$(docker ps -aq)"
+          installer="$RUNNER_TEMP/installer-v1.4.10"
+          stack="$RUNNER_TEMP/tp-native-model-${GITHUB_RUN_ID}"
+          git clone --filter=blob:none --branch v1.4.10 --depth=1 https://github.com/ThingsPanel/thingspanel-installer.git "$installer"
+          test "$(git -C "$installer" rev-parse HEAD)" = a2c8b50b8caea78b704056494ee2a0445151c03b
+          export COMPOSE_PROJECT_NAME="tp-native-template-${GITHUB_RUN_ID}"
+          mkdir -p "$stack"
+          sudo --preserve-env=COMPOSE_PROJECT_NAME,RUNNER_ENVIRONMENT python3 ci/install_diagnostic.py "$installer/config/native/update.py" --root "$stack" --base-url https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/a2c8b50b8caea78b704056494ee2a0445151c03b --expected-version v1.4.10
+      - name: Native model create publish and readback
+        run: python3 ci/native-templates/isolated-snapshots.py
+      - name: Summary only, never credentials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-template-fixture-summary
+          path: ci/native-templates/isolated-native-summary.json
+          if-no-files-found: ignore
+          retention-days: 7

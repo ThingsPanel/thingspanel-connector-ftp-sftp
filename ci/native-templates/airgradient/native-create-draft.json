@@ -1,0 +1,83 @@
+{
+  "model": {
+    "name": "AirGradient 原始环境监测",
+    "fields": [
+      {
+        "kind": "TELEMETRY",
+        "identifier": "co2_ppm",
+        "nameI18n": {
+          "default": "co2_ppm"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "ppm"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "pm25_ugm3",
+        "nameI18n": {
+          "default": "pm25_ugm3"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "ug/m3"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "temperature_c",
+        "nameI18n": {
+          "default": "temperature_c"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "C"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "humidity_pct",
+        "nameI18n": {
+          "default": "humidity_pct"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "%"
+      }
+    ]
+  },
+  "resources": {
+    "profile": {
+      "author": "ThingsPanel",
+      "brand": "AirGradient",
+      "modelNumber": "ONE/Open Air",
+      "tags": [],
+      "cover": "",
+      "version": "1.0.0"
+    },
+    "webChartConfig": null,
+    "appChartConfig": null
+  }
+}

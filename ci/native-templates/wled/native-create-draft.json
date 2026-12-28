@@ -1,0 +1,79 @@
+{
+  "model": {
+    "name": "WLED 只读监测",
+    "fields": [
+      {
+        "kind": "TELEMETRY",
+        "identifier": "on",
+        "nameI18n": {
+          "default": "on"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "BOOL"
+        }
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "brightness_raw",
+        "nameI18n": {
+          "default": "brightness_raw"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "INT"
+        }
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "led_count",
+        "nameI18n": {
+          "default": "led_count"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "INT"
+        }
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "version",
+        "nameI18n": {
+          "default": "version"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "STRING"
+        }
+      }
+    ]
+  },
+  "resources": {
+    "profile": {
+      "author": "ThingsPanel",
+      "brand": "WLED",
+      "modelNumber": "WLED",
+      "tags": [],
+      "cover": "",
+      "version": "1.0.0"
+    },
+    "webChartConfig": null,
+    "appChartConfig": null
+  }
+}

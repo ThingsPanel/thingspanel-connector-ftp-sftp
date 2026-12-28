@@ -1,0 +1,83 @@
+{
+  "model": {
+    "name": "Enphase IQ Gateway 发电量",
+    "fields": [
+      {
+        "kind": "TELEMETRY",
+        "identifier": "production_today_wh",
+        "nameI18n": {
+          "default": "production_today_wh"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "Wh"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "production_week_wh",
+        "nameI18n": {
+          "default": "production_week_wh"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "Wh"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "production_lifetime_wh",
+        "nameI18n": {
+          "default": "production_lifetime_wh"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "Wh"
+      },
+      {
+        "kind": "TELEMETRY",
+        "identifier": "production_power_w",
+        "nameI18n": {
+          "default": "production_power_w"
+        },
+        "access": {
+          "read": true,
+          "write": false,
+          "observe": true
+        },
+        "valueType": {
+          "kind": "FLOAT"
+        },
+        "unit": "W"
+      }
+    ]
+  },
+  "resources": {
+    "profile": {
+      "author": "ThingsPanel",
+      "brand": "Enphase",
+      "modelNumber": "IQ Gateway",
+      "tags": [],
+      "cover": "",
+      "version": "1.0.0"
+    },
+    "webChartConfig": null,
+    "appChartConfig": null
+  }
+}
