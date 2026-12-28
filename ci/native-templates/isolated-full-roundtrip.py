@@ -18,6 +18,19 @@ def request(method,path,data=None,token=None,idem=None,legacy=True):
         if str(out.get('code'))!='200':raise RuntimeError(f'{method} {path} legacy code={out.get("code")}')
         return out.get('data')
     return out.get('data',out)
+def verify_fields(actual, expected):
+    # core.BuildSnapshot canonicalizes only top-level fields; preserve enum/parameter order.
+    def key(f): return (f.get('sortOrder', 0), f['kind'], f['identifier'].encode('utf-8'))
+    def semantics(f):
+        return {k:f.get(k) for k in ('kind','identifier','nameI18n','descriptionI18n','access','valueType','unit','parameters')} | {'sortOrder':f.get('sortOrder',0)}
+    a,e=actual['fields'],expected['fields']
+    am,em=({f['identifier']:semantics(f) for f in seq} for seq in (a,e))
+    assert len(am)==len(a) and len(em)==len(e), 'duplicate identifier'
+    missing,extra=sorted(em.keys()-am.keys()),sorted(am.keys()-em.keys())
+    changed={i:sorted(k for k in em[i] if em[i][k]!=am[i][k]) for i in sorted(em.keys()&am.keys()) if em[i]!=am[i]}
+    assert not (missing or extra or changed), f'field mismatch missing={missing} extra={extra} changed={changed}'
+    assert [f['identifier'] for f in a]==[f['identifier'] for f in sorted(e,key=key)], 'incorrect canonical field order'
+    if [f['identifier'] for f in a]!=[f['identifier'] for f in e]: print('Verified canonical order only; all field semantics match',flush=True)
 def idem(operation,payload):
     return 'tp-template-fixture-'+hashlib.sha256((operation+json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'))).encode()).hexdigest()
 if request('GET','/api/v1/tenant/setup-state').get('has_admin'):
@@ -43,8 +56,7 @@ for path in sorted(ROOT.glob('*/native-create-draft.json')):
     actual=request('GET',f'/api/v2/thing-models/{created["modelID"]}/versions/{published["publishedRevision"]}',token=token,legacy=False)
     assert actual['modelID']==created['modelID'] and actual['publishedRevision']==published['publishedRevision']
     assert actual['snapshotID'] and len(actual['checksum'])==64 and actual['resources']['modelID']==created['modelID']
-    fields=lambda d: [(f['identifier'],f['kind'],f['valueType']['kind'],f['access']) for f in d['fields']]
-    assert fields(actual['model'])==fields(doc['model'])
+    verify_fields(actual['model'],doc['model'])
     # Import native model only: HTTP-poll access-point config is not represented by DeviceConfig.
     # Victron's protocol config is imported but needs actual Modbus provider and host configured later.
     proto='http-poll' if path.parent.name!='victron' else 'MODBUS_TCP'
@@ -67,7 +79,7 @@ for path in sorted(ROOT.glob('*/native-create-draft.json')):
     modelid=imported['native_thing_model_id']; revision=imported['native_thing_model_revision']
     assert modelid!=actual['modelID']
     readback=request('GET',f'/api/v2/thing-models/{modelid}/versions/{revision}',token=targettoken,legacy=False)
-    assert fields(readback['model'])==fields(actual['model'])
+    verify_fields(readback['model'],actual['model'])
     assert imported['protocol_type']==captured['device_config']['protocol_type']
     assert json.loads(imported.get('protocol_config') or '{}')==(captured['device_config']['protocol_config'] or {})
     results.append({'profile':path.parent.name,'status':'native capture/import readback PASS','fields':len(actual['model']['fields']),'missing_plugins':install.get('missing_plugins',[])})
