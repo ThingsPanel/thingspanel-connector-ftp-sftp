@@ -16,7 +16,7 @@ def request(method,path,data=None,token=None,idem=None,legacy=True):
     with opener.open(r,timeout=30) as q: out=json.load(q)
     if legacy:
         if str(out.get('code'))!='200':raise RuntimeError(f'{method} {path} legacy code={out.get("code")}')
-        return out['data']
+        return out.get('data')
     return out.get('data',out)
 def idem(operation,payload):
     return 'tp-template-fixture-'+hashlib.sha256((operation+json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'))).encode()).hexdigest()
