@@ -1,0 +1,58 @@
+name: Native template capture and second-tenant import acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/native-template-roundtrip-v1410]
+permissions:
+  contents: read
+jobs:
+  native-template-fixture:
+    if: github.repository == 'ThingsPanel/thingspanel-connector-ftp-sftp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned CE in ephemeral runner
+        run: |
+          set -euo pipefail
+          test -z "$(docker ps -aq)"
+          installer="$RUNNER_TEMP/installer-v1.4.10"
+          stack="$RUNNER_TEMP/tp-native-model-${GITHUB_RUN_ID}"
+          git clone --filter=blob:none --branch v1.4.10 --depth=1 https://github.com/ThingsPanel/thingspanel-installer.git "$installer"
+          test "$(git -C "$installer" rev-parse HEAD)" = a2c8b50b8caea78b704056494ee2a0445151c03b
+          export COMPOSE_PROJECT_NAME="tp-native-template-${GITHUB_RUN_ID}"
+          mkdir -p "$stack"
+          sudo --preserve-env=COMPOSE_PROJECT_NAME,RUNNER_ENVIRONMENT python3 ci/install_diagnostic.py "$installer/config/native/update.py" --root "$stack" --base-url https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/a2c8b50b8caea78b704056494ee2a0445151c03b --expected-version v1.4.10
+          # Fresh disposable host, bind fixture locally and to isolated Docker bridge.
+          # Explicit market URL override: no production market request from the test.
+          sudo --preserve-env=COMPOSE_PROJECT_NAME docker compose --project-directory "$stack" config --format json >/dev/null
+          docker run -d --name native-market-fixture --network "${COMPOSE_PROJECT_NAME}_thingspanel_network" --network-alias native-market-fixture -p 127.0.0.1:18081:8081 -v "$PWD/ci/native-templates/market-fixture.py:/app/market-fixture.py:ro" --read-only --cap-drop ALL python:3.12-alpine python /app/market-fixture.py
+          # Modify only the local runner Compose stack in place.
+          sudo python3 - "$stack/docker-compose.yml" <<'PYTHON'
+          import sys
+          p=sys.argv[1];s=open(p).read();key='    - GOTP_LOG_LEVEL=error'
+          assert s.count(key)==1
+          s=s.replace(key,key+'\n    - GOTP_MARKET_BASE_URL=http://native-market-fixture:8081')
+          open(p,'w').write(s)
+          PYTHON
+          sudo --preserve-env=COMPOSE_PROJECT_NAME docker compose --project-directory "$stack" up -d --force-recreate backend
+          # Require the actual env override before making any local publish call.
+          sudo --preserve-env=COMPOSE_PROJECT_NAME docker compose --project-directory "$stack" exec -T backend sh -ec 'test "$GOTP_MARKET_BASE_URL" = http://native-market-fixture:8081'
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8080/api/v1/tenant/setup-state >/dev/null && break
+            sleep 3
+          done
+      - name: Native model create publish capture and fresh-tenant import
+        run: python3 ci/native-templates/isolated-full-roundtrip.py
+      - name: Summary only, never credentials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-template-fixture-summary
+          path: |
+            ci/native-templates/isolated-native-summary.json
+            ci/native-templates/isolated-native-captured.json
+          if-no-files-found: ignore
+          retention-days: 7

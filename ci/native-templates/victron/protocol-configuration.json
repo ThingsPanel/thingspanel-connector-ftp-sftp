@@ -1,0 +1,70 @@
+{
+  "CommandRawList": [
+    {
+      "FunctionCode": 3,
+      "StartingAddress": 840,
+      "Quantity": 1,
+      "Endianess": "BIG",
+      "Interval": 30,
+      "DataType": "uint16",
+      "DataIdentifierListStr": "battery_voltage_v",
+      "EquationListStr": "battery_voltage_v*0.1",
+      "DecimalPlacesListStr": "1"
+    },
+    {
+      "FunctionCode": 3,
+      "StartingAddress": 841,
+      "Quantity": 1,
+      "Endianess": "BIG",
+      "Interval": 30,
+      "DataType": "int16",
+      "DataIdentifierListStr": "battery_current_a",
+      "EquationListStr": "battery_current_a*0.1",
+      "DecimalPlacesListStr": "1"
+    },
+    {
+      "FunctionCode": 3,
+      "StartingAddress": 842,
+      "Quantity": 1,
+      "Endianess": "BIG",
+      "Interval": 30,
+      "DataType": "int16",
+      "DataIdentifierListStr": "battery_power_w",
+      "EquationListStr": "battery_power_w*1",
+      "DecimalPlacesListStr": "0"
+    },
+    {
+      "FunctionCode": 3,
+      "StartingAddress": 843,
+      "Quantity": 1,
+      "Endianess": "BIG",
+      "Interval": 30,
+      "DataType": "uint16",
+      "DataIdentifierListStr": "battery_soc_pct",
+      "EquationListStr": "battery_soc_pct*1",
+      "DecimalPlacesListStr": "0"
+    },
+    {
+      "FunctionCode": 3,
+      "StartingAddress": 850,
+      "Quantity": 1,
+      "Endianess": "BIG",
+      "Interval": 30,
+      "DataType": "uint16",
+      "DataIdentifierListStr": "pv_dc_power_w",
+      "EquationListStr": "pv_dc_power_w*1",
+      "DecimalPlacesListStr": "0"
+    },
+    {
+      "FunctionCode": 3,
+      "StartingAddress": 851,
+      "Quantity": 1,
+      "Endianess": "BIG",
+      "Interval": 30,
+      "DataType": "int16",
+      "DataIdentifierListStr": "pv_dc_current_a",
+      "EquationListStr": "pv_dc_current_a*0.1",
+      "DecimalPlacesListStr": "1"
+    }
+  ]
+}
